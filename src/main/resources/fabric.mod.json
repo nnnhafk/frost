@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "frostvisual",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Frost Visual",
   "environment": "client",
   "entrypoints": { "client": ["frost.FrostClient"] },
   "mixins": ["frostvisual.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "1.21.4",
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
     "fabric-api": "*"
   }
 }

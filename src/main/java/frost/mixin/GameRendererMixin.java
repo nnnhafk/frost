@@ -11,10 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
-    private void frost$zoom(Camera camera, float tickDelta, boolean changingFov,
+    private void frost$zoom(Camera camera, float tickProgress, boolean changingFov,
                             CallbackInfoReturnable<Float> cir) {
-        if (FrostClient.zooming()) {
-            cir.setReturnValue(cir.getReturnValue() / 4.0f);
-        }
+        cir.setReturnValue(FrostClient.zoomFov(cir.getReturnValueF()));
     }
 }
