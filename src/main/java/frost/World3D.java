@@ -13,7 +13,7 @@ import net.minecraft.util.math.Vec3d;
 
 /** Real geometry instead of particles. The layer is depth tested, so walls hide it. */
 final class World3D {
-    private record Wave(Vec3d pos, long born, boolean sphere) {}
+    private record Wave(Vec3d pos, long born, boolean sphere, boolean jump) {}
 
     private static final List<Wave> waves = new ArrayList<>();
     static LivingEntity target;
@@ -39,8 +39,8 @@ final class World3D {
             client.player.playSound(sound, 0.6f, 1.5f);
         }
         Vec3d at = new Vec3d(e.getX(), e.getY(), e.getZ());
-        if (Module.HIT_WAVE.on) waves.add(new Wave(at.add(0, 0.05, 0), now, false));
-        if (Module.HIT_BUBBLE.on) waves.add(new Wave(at.add(0, e.getHeight() / 2, 0), now, true));
+        if (Module.HIT_WAVE.on) waves.add(new Wave(at.add(0, 0.05, 0), now, false, false));
+        if (Module.HIT_BUBBLE.on) waves.add(new Wave(at.add(0, e.getHeight() / 2, 0), now, true, false));
     }
 
     static void tick(MinecraftClient client) {
@@ -52,7 +52,7 @@ final class World3D {
         boolean onGround = player.isOnGround();
         if (Module.JUMP_CIRCLES.on && wasOnGround && !onGround && player.getVelocity().y > 0) {
             waves.add(new Wave(new Vec3d(player.getX(), player.getY() + 0.05, player.getZ()),
-                    System.currentTimeMillis(), false));
+                    System.currentTimeMillis(), false, true));
         }
         wasOnGround = onGround;
     }
@@ -79,10 +79,13 @@ final class World3D {
                 if (Module.HIT_BUBBLE.style == 1) sphere(w.pos, r * 0.6, alpha);
             } else {
                 double r = 0.3 + age * 1.5;
-                if (Module.JUMP_CIRCLES.style == 2) ring(w.pos, 0, r, alpha / 2);
+                if (w.jump && Module.JUMP_CIRCLES.style == 2) ring(w.pos, 0, r, alpha / 2);
                 else ring(w.pos, r - 0.1, r, alpha);
-                if (Module.JUMP_CIRCLES.style == 1) ring(w.pos, r * 0.6 - 0.06, r * 0.6, alpha);
-                if (Module.HIT_WAVE.style == 1) ring(w.pos, r * 0.3, r * 0.34, alpha);
+                if (w.jump && Module.JUMP_CIRCLES.style == 1) ring(w.pos, r * 0.6 - 0.06, r * 0.6, alpha);
+                if (!w.jump && Module.HIT_WAVE.style == 1) {
+                    ring(w.pos, r * 0.65 - 0.06, r * 0.65, alpha);
+                    ring(w.pos, r * 0.3 - 0.05, r * 0.3, alpha);
+                }
             }
         }
 
