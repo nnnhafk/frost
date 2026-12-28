@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
@@ -30,7 +31,8 @@ public class FrostClient implements ClientModInitializer {
         lastFrame = now;
         boolean held = Module.ZOOM.on && zoomKey != null && zoomKey.isPressed();
         zoom += ((held ? 1 : 0) - zoom) * step;
-        return fov / (1 + 3 * zoom);
+        float power = Module.ZOOM.style == 0 ? 2 : Module.ZOOM.style == 2 ? 8 : 4;
+        return fov / (1 + (power - 1) * zoom);
     }
 
     static void fpsBoost(MinecraftClient client, boolean on) {
@@ -58,7 +60,9 @@ public class FrostClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        Module.load();
+        Config.load();
+        Dummy.register();
+        WorldRenderEvents.AFTER_ENTITIES.register(World3D::render);
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("frostvisual", "main"));
         menuKey = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category);
         zoomKey = key("zoom", GLFW.GLFW_KEY_C, category);
@@ -69,7 +73,7 @@ public class FrostClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.of("frostvisual", "hud"), (context, counter) -> Hud.draw(context));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient() && entity instanceof LivingEntity living) {
-                Effects3D.hit(MinecraftClient.getInstance(), living);
+                World3D.hit(MinecraftClient.getInstance(), living);
             }
             return ActionResult.PASS;
         });
@@ -94,9 +98,9 @@ public class FrostClient implements ClientModInitializer {
             client.player.removeStatusEffect(StatusEffects.NIGHT_VISION);
             gaveNightVision = false;
         }
-        if (Module.NIGHT.on) client.world.setTime(client.world.getTime(), 18000L, false);
+        if (Module.NIGHT.on) client.world.setTime(client.world.getTime(), new long[]{18000L, 6000L, 12500L, 23000L}[Module.NIGHT.style], false);
         if (Module.FPS_BOOST.on && !boosted) fpsBoost(client, true);
-        Effects3D.tick(client);
+        World3D.tick(client);
     }
 
     private static void phrase(MinecraftClient client, String text) {

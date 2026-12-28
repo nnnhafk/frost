@@ -1,57 +1,39 @@
 package frost;
 
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Properties;
-import net.fabricmc.loader.api.FabricLoader;
-
 public enum Module {
-    FULLBRIGHT("Fullbright", 0), ZOOM("Zoom (C)", 0), NIGHT("Time Changer", 0), HIT_SOUND("Hit Sound", 0),
-    HIT_BUBBLE("Hit Bubble", 0), HIT_PARTICLES("Hit Particles", 0), WORLD_PARTICLES("World Particles", 0),
-    TARGET_ESP("Target ESP", 0),
-    WATERMARK("Watermark", 1), ARMOR("Armor HUD", 1), EFFECTS("Effects HUD", 1), SATURATION("Saturation HUD", 1),
-    COOLDOWNS("Cooldowns HUD", 1), TARGET_HUD("Target HUD", 1), HOTKEYS("Hotkeys", 1), CROSSHAIR("Crosshair", 1),
-    CHINA_HAT("China Hat", 2), JUMP_CIRCLES("Jump Circles", 2), NIMBUS("Nimbus", 2),
-    PHRASES("Quick Phrases", 3), FPS_BOOST("FPS Boost", 3);
+    FULLBRIGHT("Fullbright", 0, "Светло в темноте."),
+    ZOOM("Zoom (C)", 0, "Приближение, пока держишь C.", "x2", "x4", "x8"),
+    NIGHT("Time Changer", 0, "Время суток только у тебя.", "Ночь", "День", "Закат", "Рассвет"),
+    HIT_SOUND("Hit Sound", 0, "Звук при ударе.", "Опыт", "Звон", "Стрела"),
+    HIT_BUBBLE("Hit Bubble", 0, "Растущая сфера при ударе.", "Сфера", "Двойная"),
+    HIT_WAVE("Hit Wave", 0, "Волна под целью при ударе.", "Одна", "Три"),
+    SHAPES("World Shapes", 0, "Фигуры парят вокруг тебя.", "Кристаллы", "Кубики"),
+    TARGET_ESP("Target ESP", 0, "Метка на цели. Сквозь стены не видно.", "Уголки", "Кольцо", "Орбита", "Рамка"),
+    WATERMARK("Watermark", 1, "Плашка с пингом и FPS.", "Полная", "Только FPS"),
+    ARMOR("Armor HUD", 1, "Броня и её прочность.", "Справа", "Снизу"),
+    EFFECTS("Effects HUD", 1, "Действующие эффекты."),
+    SATURATION("Saturation HUD", 1, "Голод и сытость."),
+    COOLDOWNS("Cooldowns HUD", 1, "Перезарядка предметов."),
+    TARGET_HUD("Target HUD", 1, "Имя и здоровье цели.", "Полоса", "Цифры"),
+    HOTKEYS("Hotkeys", 1, "Клавиши мода."),
+    CROSSHAIR("Crosshair", 1, "Свой прицел.", "Крест", "Точка", "Круг", "Т-образный"),
+    CHINA_HAT("China Hat", 2, "Шляпа. Видно через F5.", "Конус", "Широкая", "Высокая"),
+    JUMP_CIRCLES("Jump Circles", 2, "Круг при прыжке.", "Кольцо", "Двойное", "Диск"),
+    NIMBUS("Nimbus", 2, "Нимб. Видно через F5.", "Тонкий", "Толстый", "Двойной"),
+    PHRASES("Quick Phrases", 3, "G пишет gg, H пишет Привет."),
+    FPS_BOOST("FPS Boost", 3, "Меньше дальность, без теней.");
 
-    public final String title;
+    public final String title, info;
     public final int tab;
+    public final String[] styles;
     public boolean on;
-    float anim; // 0..1, switch animation
+    public int style;
+    float anim;
 
-    Module(String title, int tab) {
+    Module(String title, int tab, String info, String... styles) {
         this.title = title;
         this.tab = tab;
-    }
-
-    private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("frostvisual.properties");
-    }
-
-    static void load() {
-        WATERMARK.on = ARMOR.on = true;
-        if (!Files.exists(file())) return;
-        try (Reader in = Files.newBufferedReader(file())) {
-            Properties p = new Properties();
-            p.load(in);
-            for (Module m : values()) {
-                m.on = Boolean.parseBoolean(p.getProperty(m.name(), String.valueOf(m.on)));
-                m.anim = m.on ? 1 : 0;
-            }
-        } catch (Exception e) {
-            System.err.println("Frost Visual: config not loaded: " + e);
-        }
-    }
-
-    static void save() {
-        Properties p = new Properties();
-        for (Module m : values()) p.setProperty(m.name(), String.valueOf(m.on));
-        try (Writer out = Files.newBufferedWriter(file())) {
-            p.store(out, "Frost Visual");
-        } catch (Exception e) {
-            System.err.println("Frost Visual: config not saved: " + e);
-        }
+        this.info = info;
+        this.styles = styles;
     }
 }
